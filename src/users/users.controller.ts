@@ -7,8 +7,12 @@ import {
   Patch,
   Post,
   Query,
+  ParseIntPipe,
+  ValidationPipe,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 
 @Controller('users')
 export class UsersController {
@@ -27,46 +31,40 @@ export class UsersController {
     return this.userService.findAll(role);
   }
 
-  // // we moved the /interns before the /users/:id so that it doesnt read it users/:id as interns
+  // // we moved the /interns before the /users/:id so that it doesn't read it users/:id as interns
   // @Get('interns')
   // getAllInterns() {
   //   return [{ id: 1, name: 'John' }];
   // }
 
   @Get(':id') //Get /users/:id
-  findOne(@Param('id') id: string) {
-    //we used a unary plus to convert the string to a number of the id parameter
+
+  //we used the Pipe ParseIntPipe to convert the string to a number (Transforming the request parameter)
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    //we used a unary plus to convert the string to a number of the id parameters,
     // we can also use parseInt
-    return this.userService.findOne(+id);
+    return this.userService.findOne(id);
   }
 
   @Post()
   create(
-    @Body()
-    user: {
-      name: string;
-      email: string;
-      role: 'INTERN' | 'ENGINEER' | 'ADMIN';
-    },
+    @Body(ValidationPipe)
+    createUserDto: CreateUserDto,
   ) {
-    return this.userService.create(user);
+    return this.userService.create(createUserDto);
   }
 
   @Patch(':id') //Get /users/:id
   update(
-    @Param('id') id: string,
-    @Body()
-    userUpdate: {
-      name?: string;
-      email?: string;
-      role?: 'INTERN' | 'ENGINEER' | 'ADMIN';
-    },
+    @Param('id', ParseIntPipe) id: number,
+    @Body(ValidationPipe)
+    updateUserDto: UpdateUserDto,
   ) {
-    return this.userService.update(+id, userUpdate);
+    return this.userService.update(id, updateUserDto);
   }
 
   @Delete(':id')
-  delete(@Param('id') id: string) {
-    return this.userService.delete(+id);
+  delete(@Param('id', ParseIntPipe) id: number) {
+    return this.userService.delete(id);
   }
 }
